@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
+import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { parseCsv } from "./csv"
 
 type Member = {
@@ -83,7 +84,16 @@ export default function App() {
     name,
     count: drop.filter((row) => row.tier === name).length,
   }))
-  const max = Math.max(...tiers.map((item) => item.count), 1)
+  const cityChart = cities.filter((name) => name !== "All").map((name) => ({
+    city: name,
+    Drop: drop.filter((row) => row.city === name).length,
+    Reminder: expire.filter((row) => row.city === name).length,
+  }))
+  const pie = [
+    { name: "Tier call only", value: drop.filter((row) => row.expire_risk !== "Yes").length },
+    { name: "Reminder only", value: expire.filter((row) => row.drop_risk !== "Yes").length },
+    { name: "Both", value: both.length },
+  ]
   const chosen = rows.find((row) => row.member_id === pick) ?? filtered[0]
 
   function sortBy(key: keyof Member) {
@@ -98,27 +108,66 @@ export default function App() {
       <p className="lede">
         Fictional specialty retailer, 2,400 members. A tier stays only if trailing 12-month spend clears the floor: Silver ₹25,000, Gold ₹75,000, Platinum ₹2,00,000. The same rules are formulas in the workbook.
       </p>
-      <div className="row">
-        <a className="file" href="/Northline-Circle-Tier-Watch.xlsx">Download the Excel workbook</a>
-        <span className="quiet">Dashboard sheet is formula-driven.</span>
-      </div>
+      <a className="excel" href="/Northline-Circle-Tier-Watch.xlsx">
+        <strong>Download Excel</strong>
+        <span>Northline-Circle-Tier-Watch.xlsx · formulas on the Dashboard sheet</span>
+      </a>
       <section className="kpis">
         <article className="card"><span>About to drop</span><strong>{drop.length}</strong></article>
         <article className="card"><span>Spend in that group</span><strong>{inr(drop.reduce((sum, row) => sum + row.qualifying_spend_12m, 0))}</strong></article>
         <article className="card"><span>Redeem reminders</span><strong>{expire.length}</strong></article>
         <article className="card"><span>On both lists</span><strong>{both.length}</strong></article>
       </section>
-      <section className="layout">
+      <section className="charts">
+        <div className="panel">
+          <h2>Members about to drop, by city</h2>
+          <div className="chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={cityChart}>
+                <CartesianGrid stroke="#efe8dc" vertical={false} />
+                <XAxis dataKey="city" tick={{ fontSize: 12 }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
+                <Tooltip />
+                <Bar dataKey="Drop" fill="#1f4d3a" radius={[6, 6, 0, 0]} />
+                <Bar dataKey="Reminder" fill="#c4a574" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+        <div className="panel">
+          <h2>What to do with them</h2>
+          <div className="chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie data={pie} dataKey="value" nameKey="name" innerRadius={58} outerRadius={90} paddingAngle={3}>
+                  {pie.map((entry) => (
+                    <Cell key={entry.name} fill={entry.name === "Both" ? "#9a3412" : entry.name.startsWith("Tier") ? "#1f4d3a" : "#8a6a32"} />
+                  ))}
+                </Pie>
+                <Tooltip />
+              </PieChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
+      </section>
+      <section className="charts">
         <div className="panel">
           <h2>Drop risk by tier</h2>
-          {tiers.map((item) => (
-            <div className="bar" key={item.name}>
-              <span>{item.name}</span>
-              <div className="track"><i style={{ width: `${(item.count / max) * 100}%` }} /></div>
-              <strong>{item.count}</strong>
-            </div>
-          ))}
-          <p>Gold is the list worth calling first. The gap to ₹75,000 is the sentence the associate should say.</p>
+          <div className="chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={tiers.map((item) => ({ tier: item.name, members: item.count }))}>
+                <CartesianGrid stroke="#efe8dc" vertical={false} />
+                <XAxis dataKey="tier" />
+                <YAxis allowDecimals={false} />
+                <Tooltip />
+                <Bar dataKey="members" radius={[8, 8, 0, 0]}>
+                  {tiers.map((item) => (
+                    <Cell key={item.name} fill={item.name === "Gold" ? "#8a6a32" : "#1f4d3a"} />
+                  ))}
+                </Bar>
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
         </div>
         <div className="panel call">
           <h2>The rule</h2>

@@ -35,7 +35,11 @@ tr.pick { background: #f6f1e6; }
 .tag { display: inline-block; border-radius: 99px; padding: 2px 8px; background: #f6e7d8; color: #9a3412; font-size: 12px; }
 .quiet { color: #78716c; }
 .call { background: #1f4d3a; color: white; border-radius: 12px; padding: 12px 14px; }
+.excel { display: inline-flex; flex-direction: column; gap: 2px; background: #1f4d3a; color: white; text-decoration: none; border-radius: 14px; padding: 14px 18px; margin-top: 8px; }
+.excel span { font-size: 13px; opacity: 0.85; }
+.charts { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 14px; margin-top: 14px; }
+.chart { height: 280px; }
 @media (max-width: 900px) {
-  .kpis, .layout { grid-template-columns: 1fr; }
+  .kpis, .layout, .charts { grid-template-columns: 1fr; }
   h1 { font-size: 34px; }
 }
