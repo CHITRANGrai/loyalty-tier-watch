@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react"
-import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
 import { parseCsv } from "./csv"
 
 type Member = {
@@ -128,6 +128,7 @@ export default function App() {
                 <XAxis dataKey="city" tick={{ fontSize: 12 }} />
                 <YAxis allowDecimals={false} tick={{ fontSize: 12 }} />
                 <Tooltip />
+                <Legend />
                 <Bar dataKey="Drop" fill="#1f4d3a" radius={[6, 6, 0, 0]} />
                 <Bar dataKey="Reminder" fill="#c4a574" radius={[6, 6, 0, 0]} />
               </BarChart>
@@ -145,6 +146,7 @@ export default function App() {
                   ))}
                 </Pie>
                 <Tooltip />
+                <Legend />
               </PieChart>
             </ResponsiveContainer>
           </div>
