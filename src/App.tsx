@@ -65,6 +65,9 @@ export default function App() {
       if (needle && !`${row.full_name} ${row.member_id}`.toLowerCase().includes(needle)) return false
       return true
     }).sort((a, b) => {
+      const rank = (row: Member) => (row.drop_risk === "Yes" ? 0 : 2) + (row.expire_risk === "Yes" ? 0 : 1)
+      const byRisk = rank(a) - rank(b)
+      if (byRisk !== 0) return byRisk
       const left = a[sortKey]
       const right = b[sortKey]
       if (left < right) return -1 * sortDir
@@ -156,7 +159,7 @@ export default function App() {
                   <td>{row.tier}</td>
                   <td>{row.days_to_anniversary}</td>
                   <td>{inr(row.qualifying_spend_12m)}</td>
-                  <td>{inr(row.retain_floor - row.qualifying_spend_12m)}</td>
+                  <td>{row.retain_floor > row.qualifying_spend_12m ? inr(row.retain_floor - row.qualifying_spend_12m) : "Above floor"}</td>
                   <td>{row.action === "No action" ? <span className="quiet">Clear</span> : <span className="tag">{row.action}</span>}</td>
                 </tr>
               ))}
